@@ -22,5 +22,8 @@ getrandom = "0.2"
 sha2 = "0.10"
 rusqlite = "0.32"
 
+[dev-dependencies]
+relay-sdk.workspace = true
+
 [lints]
 workspace = true

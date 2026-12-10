@@ -17,7 +17,7 @@ d'acceptation est vérifié et la documentation est à jour.
 | M4 | Performance | livré ; objectif tick p99 < 5 ms non atteint (9–14 ms) |
 | M5 | Exploitation | partiel |
 | M6 | Scripts côté client | fait |
-| M7 | SDK client C | à faire |
+| M7 | SDK client | Rust 0.1.0 livré ; ABI C à faire |
 | M8 | Interpolation et prédiction | à faire |
 | M9 | Monde étendu et entités génériques | à faire |
 
@@ -196,6 +196,19 @@ workflows locaux restent à confirmer après publication.
 | N.4 | Table `player_balances` des anciennes bases | indexée par uid de session : impossible à rattacher à un compte, à documenter ou supprimer |
 
 ## M7 — SDK client C
+
+### M7.1 — SDK Rust (livré le 2026-12-10)
+
+Le crate `relay-sdk` expose un client non bloquant : handshake chiffré, clé
+serveur épinglée, login et jeton, envoi d'état joueur/véhicule, événements Lua,
+réception de messages et déconnexion. `relay-client` utilise ce crate.
+Version initiale : `0.1.0`.
+
+Le test `server::tests::rust_sdk_connects_logs_in_and_uses_server_resource_events`
+utilise le vrai serveur local et la ressource `chat` : il valide l'identité
+épinglée, crée un compte, envoie l'état joueur puis vérifie l'aller-retour chat.
+
+### M7.2 — ABI C
 
 Bibliothèque `relay-sdk` (DLL / `.so` + en-tête C) au-dessus de `transport`,
 `crypto` et `protocol` : `connect`, `login`, `send_state`, `poll_events`,

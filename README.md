@@ -16,6 +16,7 @@ crates/
   crypto/     relay-crypto     X25519, ChaCha20-Poly1305, anti-rejeu
   transport/  relay-transport  UDP chiffré et fiable (std::net)
   lua/        relay-lua        runtime Lua 5.4 sandboxé, API événements, SQLite
+  sdk/        relay-sdk        client Rust non bloquant pour les jeux et outils
   server/     relay-server     config, tick, validation, diffusion, scripts, console
   client/     relay-client     joueurs simulés headless
 resources/
@@ -166,6 +167,18 @@ Commandes à taper dans le terminal du serveur :
 | `backup <fichier>` | copie cohérente de la base (le fichier ne doit pas exister) |
 
 ### Client headless
+
+Le crate [`relay-sdk`](crates/sdk/) fournit le même handshake, login, envoi
+d'état et événements fiables que le client headless. Son API est non bloquante :
+appelez `poll` à chaque tick, puis `send_state` et `trigger` après login. Il
+accepte une clé publique épinglée et laisse la sauvegarde du jeton à l'application.
+Le client headless est lui-même construit sur ce SDK. La version initiale est
+`0.1.0` ; les intégrateurs peuvent la pinner par version de crate ou tag Git.
+
+Test d'interopérabilité avec le vrai serveur et la ressource Lua `chat` :
+`server::tests::rust_sdk_connects_logs_in_and_uses_server_resource_events`.
+Il vérifie le handshake avec clé épinglée, la création de compte, l'envoi d'un
+état et un aller-retour d'événement de bout en bout.
 
 ```powershell
 # Scénario complet : 2 joueurs, chat "Bonjour" puis don de 1000 $ (code de sortie 0 = OK)

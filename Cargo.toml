@@ -4,6 +4,7 @@ members = [
     "crates/protocol",
     "crates/crypto",
     "crates/transport",
+    "crates/sdk",
     "crates/lua",
     "crates/server",
     "crates/client",
@@ -20,6 +21,7 @@ license = "MIT OR Apache-2.0"
 relay-protocol = { path = "crates/protocol" }
 relay-crypto = { path = "crates/crypto" }
 relay-transport = { path = "crates/transport" }
+relay-sdk = { path = "crates/sdk" }
 relay-lua = { path = "crates/lua" }
 
 # External crates (versions pinned once, here)
