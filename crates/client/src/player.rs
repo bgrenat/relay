@@ -133,15 +133,16 @@ impl HeadlessPlayer {
             Message::NetEvent(event)
                 if event.name == PLAYER_LEFT_EVENT || event.name == OUT_OF_RANGE_EVENT =>
             {
-                if let [EventArg::Int(uid)] = event.args[..]
-                    && let Ok(uid) = u32::try_from(uid)
-                    && self.others.remove(&uid).is_some()
-                {
-                    println!(
-                        "[{}] uid {uid} left, {} visible",
-                        self.name,
-                        self.others.len()
-                    );
+                if let [EventArg::Int(uid)] = event.args[..] {
+                    if let Ok(uid) = u32::try_from(uid) {
+                        if self.others.remove(&uid).is_some() {
+                            println!(
+                                "[{}] uid {uid} left, {} visible",
+                                self.name,
+                                self.others.len()
+                            );
+                        }
+                    }
                 }
                 self.inbox.push(event.clone());
             }
