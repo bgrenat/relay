@@ -1,0 +1,26 @@
+[package]
+name = "relay-server"
+description = "Dedicated logic server: tick loop, authoritative validation, Lua resources."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "relay-server"
+path = "src/main.rs"
+
+[dependencies]
+relay-protocol.workspace = true
+relay-transport.workspace = true
+relay-lua.workspace = true
+thiserror.workspace = true
+ctrlc = "3.4"
+log = { version = "0.4", features = ["std"] }
+# Account tokens: OS randomness + SHA-256 (only the hash is stored).
+getrandom = "0.2"
+sha2 = "0.10"
+rusqlite = "0.32"
+
+[lints]
+workspace = true

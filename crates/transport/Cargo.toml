@@ -1,0 +1,17 @@
+[package]
+name = "relay-transport"
+description = "Reliable UDP transport (sequence/ACK, retransmission) plus TCP side channel. std only."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# Rule: no networking crate. Only relay-protocol, crc32fast, thiserror (+ bincode via protocol).
+[dependencies]
+relay-protocol.workspace = true
+relay-crypto.workspace = true
+crc32fast.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

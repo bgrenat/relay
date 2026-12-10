@@ -1,0 +1,19 @@
+[package]
+name = "relay-client"
+description = "Headless test client: simulated players, no game required."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "relay-client"
+path = "src/main.rs"
+
+[dependencies]
+relay-lua.workspace = true
+relay-protocol.workspace = true
+relay-transport.workspace = true
+
+[lints]
+workspace = true

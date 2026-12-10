@@ -1,0 +1,9 @@
+-- money_donor/client.lua — sent to each player at login and run in the client
+-- sandbox. No client-side logic yet; this documents the event contract:
+--
+--   send    "relay:money:give"     (target_uid, amount)            -- integers
+--   send    "relay:money:balance"  ()
+--   receive "relay:money:sent"     (target_uid, amount, balance)
+--   receive "relay:money:received" (donor_uid, amount, balance)
+--   receive "relay:money:balance"  (balance)
+--   receive "relay:money:error"    (reason)

@@ -1,0 +1,10 @@
+# Build output
+/target/
+
+# Runtime databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+/.relay-client/
+*.key

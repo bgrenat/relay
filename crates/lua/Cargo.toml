@@ -1,0 +1,18 @@
+[package]
+name = "relay-lua"
+description = "Sandboxed Lua 5.4 runtime for server resources (events, DB, rate limits)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+relay-protocol.workspace = true
+thiserror.workspace = true
+# Lua 5.4 compiled from source: no system Lua needed.
+mlua = { version = "0.10", features = ["lua54", "vendored"] }
+# SQLite compiled from source; `limits` lets us forbid ATTACH.
+rusqlite = { version = "0.32", features = ["bundled", "limits", "hooks"] }
+
+[lints]
+workspace = true
