@@ -66,10 +66,7 @@ fn parse_key(text: &str) -> Option<[u8; 32]> {
 }
 
 fn parse_args() -> Result<Args, String> {
-    let mut a = Args {
-        players: 1,
-        ..Args::default()
-    };
+    let mut a = Args { players: 1, ..Args::default() };
     let mut it = std::env::args().skip(1);
     let bad = |what: &str| format!("invalid {what}");
     while let Some(flag) = it.next() {
@@ -115,30 +112,15 @@ fn account_name(base: Option<&str>, demo: bool, i: usize, n: usize) -> String {
     }
 }
 
-fn spawn_players(
-    args: &Args,
-    server: SocketAddr,
-    now: Instant,
-) -> Result<Vec<HeadlessPlayer>, String> {
+fn spawn_players(args: &Args, server: SocketAddr, now: Instant) -> Result<Vec<HeadlessPlayer>, String> {
     let n = args.players;
-    let profile = args
-        .profile
-        .clone()
-        .unwrap_or_else(|| PathBuf::from(DEFAULT_PROFILE_DIR));
+    let profile = args.profile.clone().unwrap_or_else(|| PathBuf::from(DEFAULT_PROFILE_DIR));
     (0..n)
         .map(|i| {
             let phase = i as f32 * std::f32::consts::TAU / n.max(1) as f32;
             let walker = Walker::new(SPAWN, walk_radius(i, n, args.spread), WALK_SPEED_MS, phase);
             let name = account_name(args.name.as_deref(), args.demo, i, n);
-            HeadlessPlayer::connect(
-                name,
-                Path::new(&profile),
-                server,
-                args.server_key,
-                walker,
-                now,
-            )
-            .map_err(|e| e.to_string())
+            HeadlessPlayer::connect(name, Path::new(&profile), server, args.server_key, walker, now).map_err(|e| e.to_string())
         })
         .collect()
 }
@@ -158,62 +140,31 @@ enum Stage {
     Money,
 }
 
-fn demo_step(
-    stage: &mut Stage,
-    ps: &mut [HeadlessPlayer],
-    now: Instant,
-) -> Result<Option<bool>, String> {
+fn demo_step(stage: &mut Stage, ps: &mut [HeadlessPlayer], now: Instant) -> Result<Option<bool>, String> {
     let err = |e: relay_sdk::ClientError| e.to_string();
     match *stage {
         Stage::Uids if ps.iter().all(|p| p.uid().is_some()) => {
-            ps[0]
-                .trigger(
-                    "relay:chat:send",
-                    vec![EventArg::Str("Bonjour".into())],
-                    now,
-                )
-                .map_err(err)?;
+            ps[0].trigger("relay:chat:send", vec![EventArg::Str("Bonjour".into())], now).map_err(err)?;
             *stage = Stage::Chat;
         }
-        Stage::Chat
-            if has_event(&ps[1], "relay:chat:message", |a| {
-                a.get(1) == Some(&EventArg::Str("Bonjour".into()))
-            }) =>
-        {
+        Stage::Chat if has_event(&ps[1], "relay:chat:message", |a| a.get(1) == Some(&EventArg::Str("Bonjour".into()))) => {
             println!("CHECK chat: p1 received \"Bonjour\" from p0");
             let target = i64::from(ps[1].uid().unwrap_or_default());
-            ps[0]
-                .trigger(
-                    "relay:money:give",
-                    vec![EventArg::Int(target), EventArg::Int(1000)],
-                    now,
-                )
-                .map_err(err)?;
+            ps[0].trigger("relay:money:give", vec![EventArg::Int(target), EventArg::Int(1000)], now).map_err(err)?;
             *stage = Stage::Money;
         }
-        Stage::Money
-            if has_event(&ps[1], "relay:money:received", |a| {
-                a.get(1) == Some(&EventArg::Int(1000))
-            }) =>
-        {
+        Stage::Money if has_event(&ps[1], "relay:money:received", |a| a.get(1) == Some(&EventArg::Int(1000))) => {
             println!("CHECK money: p1 received 1000 $ from p0");
             return Ok(Some(true));
         }
-        _ if ps
-            .iter()
-            .any(|p| has_event(p, "relay:money:error", |_| true)) =>
-        {
-            return Ok(Some(false));
-        }
+        _ if ps.iter().any(|p| has_event(p, "relay:money:error", |_| true)) => return Ok(Some(false)),
         _ => {}
     }
     Ok(None)
 }
 
 fn run(args: Args) -> Result<bool, String> {
-    let server = args
-        .server
-        .unwrap_or_else(|| DEFAULT_SERVER.parse().expect("valid default"));
+    let server = args.server.unwrap_or_else(|| DEFAULT_SERVER.parse().expect("valid default"));
     let start = Instant::now();
     let mut players = spawn_players(&args, server, start)?;
     let interval = Duration::from_secs(1) / TICK_HZ;
@@ -240,21 +191,14 @@ fn run(args: Args) -> Result<bool, String> {
         } else if !once_done && players.first().and_then(|p| p.uid()).is_some() {
             once_done = true;
             if let Some(text) = &args.say {
-                players[0]
-                    .trigger("relay:chat:send", vec![EventArg::Str(text.clone())], now)
-                    .map_err(|e| e.to_string())?;
+                players[0].trigger("relay:chat:send", vec![EventArg::Str(text.clone())], now).map_err(|e| e.to_string())?;
             }
             if let Some((uid, amount)) = args.give {
                 let a = vec![EventArg::Int(uid), EventArg::Int(amount)];
-                players[0]
-                    .trigger("relay:money:give", a, now)
-                    .map_err(|e| e.to_string())?;
+                players[0].trigger("relay:money:give", a, now).map_err(|e| e.to_string())?;
             }
         }
-        if args
-            .seconds
-            .is_some_and(|s| now.duration_since(start).as_secs() >= s)
-        {
+        if args.seconds.is_some_and(|s| now.duration_since(start).as_secs() >= s) {
             return Ok(true);
         }
         std::thread::sleep(interval);

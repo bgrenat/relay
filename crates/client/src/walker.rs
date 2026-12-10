@@ -15,12 +15,7 @@ pub struct Walker {
 impl Walker {
     /// New walker starting at `phase` radians on the circle.
     pub fn new(center: [f32; 3], radius: f32, speed: f32, phase: f32) -> Self {
-        Self {
-            center,
-            radius,
-            speed,
-            angle: phase,
-        }
+        Self { center, radius, speed, angle: phase }
     }
 
     /// Advances by `dt` seconds.
@@ -39,11 +34,7 @@ impl Walker {
         let (s, c) = self.angle.sin_cos();
         PlayerState {
             uid: 0,
-            pos: [
-                self.center[0] + self.radius * c,
-                self.center[1] + self.radius * s,
-                self.center[2],
-            ],
+            pos: [self.center[0] + self.radius * c, self.center[1] + self.radius * s, self.center[2]],
             heading: self.angle + std::f32::consts::FRAC_PI_2,
             speed: self.speed,
             is_seated: false,
